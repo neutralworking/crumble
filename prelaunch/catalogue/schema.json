@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Crumble catalogue onboarding v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "products"],
+  "properties": {
+    "version": {"const": 1},
+    "products": {"type": "array", "items": {"$ref": "#/$defs/product"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "product": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sku", "nameCs", "maker", "category", "status"],
+      "properties": {
+        "sku": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]*$"},
+        "nameCs": {"$ref": "#/$defs/text"}, "nameEn": {"$ref": "#/$defs/text"},
+        "maker": {"$ref": "#/$defs/text"}, "makerSku": {"$ref": "#/$defs/text"},
+        "category": {"enum": ["stationery", "ceramics", "candles", "textiles", "jewellery", "art", "other"]},
+        "status": {"enum": ["draft", "reviewed", "retired"]},
+        "descriptionCs": {"$ref": "#/$defs/text"},
+        "grossPriceMinorCzk": {"type": "integer", "minimum": 1},
+        "vatBasisPoints": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "productIdentifier": {"$ref": "#/$defs/text"},
+        "manufacturerName": {"$ref": "#/$defs/text"}, "manufacturerPostalAddress": {"$ref": "#/$defs/text"}, "manufacturerElectronicAddress": {"$ref": "#/$defs/text"},
+        "responsiblePersonRequired": {"type": "boolean"}, "responsiblePersonName": {"$ref": "#/$defs/text"}, "responsiblePersonPostalAddress": {"$ref": "#/$defs/text"}, "responsiblePersonElectronicAddress": {"$ref": "#/$defs/text"},
+        "safetyInfoCs": {"$ref": "#/$defs/text"},
+        "imagePath": {"type": "string", "pattern": "^media/[A-Za-z0-9_-]+[.](jpg|jpeg|png|webp)$"},
+        "imageRightsConfirmed": {"type": "boolean"}, "resaleRightsConfirmed": {"type": "boolean"},
+        "packageClass": {"enum": ["standard", "fragile", "specialist"]}, "shippingApproved": {"type": "boolean"}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "reviewed"}}}, "then": {"required": ["descriptionCs", "grossPriceMinorCzk", "vatBasisPoints", "productIdentifier", "manufacturerName", "manufacturerPostalAddress", "manufacturerElectronicAddress", "responsiblePersonRequired", "safetyInfoCs", "imagePath", "imageRightsConfirmed", "resaleRightsConfirmed", "packageClass", "shippingApproved"], "properties": {"imageRightsConfirmed": {"const": true}, "resaleRightsConfirmed": {"const": true}, "shippingApproved": {"const": true}}}},
+        {"if": {"required": ["responsiblePersonRequired"], "properties": {"responsiblePersonRequired": {"const": true}}}, "then": {"required": ["responsiblePersonName", "responsiblePersonPostalAddress", "responsiblePersonElectronicAddress"]}}
+      ]
+    }
+  }
+}
